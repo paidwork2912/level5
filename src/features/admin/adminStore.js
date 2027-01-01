@@ -16,7 +16,9 @@ export function refreshPublicCatalog() {
   if (publicRequest) return publicRequest;
   publish({ ...snapshot, loading: true, error: "" });
   publicRequest = Promise.all([publicApi.getSchemes(), publicApi.getLoans()])
-    .then(([depositSchemes, loanProducts]) => {
+    .then(([remoteSchemes, remoteLoans]) => {
+      const depositSchemes = Array.isArray(remoteSchemes) ? remoteSchemes : fallbackSchemes;
+      const loanProducts = Array.isArray(remoteLoans) ? remoteLoans : fallbackLoans;
       publish({ depositSchemes, loanProducts, loading: false, error: "" });
       return snapshot;
     })
