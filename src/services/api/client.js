@@ -10,6 +10,7 @@ export async function apiRequest(path, { signal, headers = {}, ...options } = {}
     response = await fetch(`${appConfig.apiBaseUrl}/${normalizedPath}`, {
       ...options,
       signal,
+      credentials: "include",
       headers: {
         Accept: "application/json",
         ...(options.body ? { "Content-Type": "application/json" } : {}),

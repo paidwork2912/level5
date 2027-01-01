@@ -52,6 +52,7 @@ export const navigation = [
       { label: "News & updates", path: "/news-downloads-careers/updates" },
     ],
   },
+  { label: "Events", path: "/events" },
   {
     label: "Customer Service",
     path: "/customer-service",

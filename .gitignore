@@ -9,6 +9,7 @@ dist/
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+server/uploads/
 
 .DS_Store
 Thumbs.db

@@ -2,9 +2,10 @@ import { useMemo, useState } from "react";
 import { ArrowRight, BadgePercent, CalendarDays, Check, CircleHelp, Coins, Landmark, RotateCcw, ShieldCheck, Sparkles, Wallet } from "lucide-react";
 import { Link } from "react-router-dom";
 import { TranslateTree, useLanguage } from "../../i18n/LanguageContext";
+import { useAdminData } from "../admin/adminStore";
 import "./DepositCalculator.css";
 
-const schemes = [
+const defaultSchemes = [
   { id: "dhanvarsha-thev-yojana", name: "Dhanvarsha Thev Yojana", type: "fixed", rate: 9, term: 444, unit: "days", validity: "444 days · 9% p.a.", tenureLocked: true },
   { id: "jay-jawan", name: "Jay Jawan Silver Jubilee Scheme", type: "fixed", rate: 9.5, term: 555, unit: "days", validity: "Scheme terms subject to branch confirmation", tenureLocked: true },
   { id: "monthly", name: "Special Monthly Deposit Scheme", type: "fixed", rate: 9, seniorRate: 9.5, term: 36, unit: "months", validity: "Valid till 31 Dec 2026", tenureLocked: true },
@@ -30,6 +31,28 @@ const compound = (principal, rate, years) => principal * (Math.pow(1 + rate / 40
 
 export default function DepositCalculator() {
   const { language } = useLanguage();
+  const { depositSchemes } = useAdminData();
+  const schemes = useMemo(() => {
+    const aliases = { "monthly-special": "monthly", "double-money": "double", "pension-deposit": "pension", "child-development": "child-rd" };
+    const customSchemeIds = new Set();
+    const managedSchemes = depositSchemes.map((item) => {
+      const baseId = aliases[item.id] || item.id;
+      const base = defaultSchemes.find((candidate) => candidate.id === baseId);
+      const termMatch = String(item.tenure || "").match(/\d+(?:\.\d+)?/);
+      const unit = /day/i.test(item.tenure) ? "days" : /month/i.test(item.tenure) ? "months" : "years";
+      customSchemeIds.add(baseId);
+      return {
+        ...(base || { type: "fixed", tenureLocked: Boolean(termMatch) }),
+        id: item.id,
+        name: language === "mr" && item.titleMr?.trim() ? item.titleMr : item.title,
+        rate: Number(String(item.rate || "").match(/\d+(?:\.\d+)?/)?.[0]) || base?.rate || 0,
+        ...(termMatch ? { term: Number(termMatch[0]), unit } : {}),
+        validity: `${language === "mr" && item.tenureMr?.trim() ? item.tenureMr : item.tenure || "Confirm with branch"} · ${language === "mr" && item.rateMr?.trim() ? item.rateMr : item.rate || "Confirm with branch"}`,
+      };
+    });
+    const managedBaseIds = new Set(["monthly", "double", "pension", "lakhpati", "child-rd"]);
+    return [...managedSchemes, ...defaultSchemes.filter((item) => !managedBaseIds.has(item.id) && !customSchemeIds.has(item.id))];
+  }, [depositSchemes, language]);
   const [schemeId, setSchemeId] = useState("fd");
   const [amount, setAmount] = useState(100000);
   const [customAmount, setCustomAmount] = useState(false);
@@ -143,10 +166,10 @@ export default function DepositCalculator() {
             <label className="deposit-calc-label" htmlFor="scheme-choice">Select a deposit scheme</label>
             <select id="scheme-choice" className="deposit-calc-select" value={schemeId} onChange={(event) => selectScheme(event.target.value)}>
               <optgroup label="Special deposit schemes">
-                {schemes.filter((item) => ["dhanvarsha-thev-yojana", "jay-jawan", "monthly"].includes(item.id)).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                {schemes.filter((item) => depositSchemes.some((managed) => managed.id === item.id)).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
               </optgroup>
               <optgroup label="Other deposit schemes">
-                {schemes.filter((item) => !["dhanvarsha-thev-yojana", "jay-jawan", "monthly"].includes(item.id)).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                {schemes.filter((item) => !depositSchemes.some((managed) => managed.id === item.id)).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
               </optgroup>
             </select>
 

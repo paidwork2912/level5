@@ -14,13 +14,9 @@ import {
   UsersRound,
   Wallet,
 } from "lucide-react";
-import {
-  depositAccounts,
-  depositSchemes,
-  depositEligibility,
-  depositDocuments,
-} from "./data";
-import { TranslateTree } from "../../i18n/LanguageContext";
+import { depositAccounts, depositEligibility, depositDocuments } from "./data";
+import { useAdminData } from "../admin/adminStore";
+import { TranslateTree, useLanguage } from "../../i18n/LanguageContext";
 import "../shared/ProductSubpages.css";
 import "./EligibilityDocuments.css";
 
@@ -36,6 +32,9 @@ const documentIcons = [FileText, MapPin, Camera, Building2, UserRound];
 
 export default function DepositSubpage() {
   const section = useLocation().pathname.split("/").at(-1);
+  const { depositSchemes } = useAdminData();
+  const { language } = useLanguage();
+  const schemeText = (item, field) => language === "mr" && item[`${field}Mr`]?.trim() ? item[`${field}Mr`] : item[field] || "";
   const title = titles[section] || "Deposit information";
   const isSchemeDirectory =
     section === "schemes" || section === "term-deposits";
@@ -124,20 +123,20 @@ export default function DepositSubpage() {
                     <span className="scheme-card-orb">
                       <Banknote size={23} />
                     </span>
-                    <span className="product-info-badge">{item.badge}</span>
+                    <span className="product-info-badge">{schemeText(item, "badge")}</span>
                     <span className="scheme-card-index">
                       OPTION {String(index + 1).padStart(2, "0")}
                     </span>
-                    <h3>{item.title}</h3>
-                    <p>{item.summary}</p>
+                    <h3>{schemeText(item, "title")}</h3>
+                    <p>{schemeText(item, "summary")}</p>
                     <div className="scheme-card-facts">
                       <span>
                         <small>Tenure</small>
-                        <strong>{item.tenure}</strong>
+                        <strong>{schemeText(item, "tenure")}</strong>
                       </span>
                       <span>
                         <small>Interest</small>
-                        <strong>{item.rate.split(" (")[0]}</strong>
+                        <strong>{schemeText(item, "rate").split(" (")[0]}</strong>
                       </span>
                     </div>
                     <span className="scheme-card-link">

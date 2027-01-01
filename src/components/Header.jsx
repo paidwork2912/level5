@@ -49,9 +49,6 @@ export default function Header() {
                 <Globe size={14} />
                 {language === "mr" ? "English" : "मराठी"}
               </button>
-              <a href="/customer-service/enquiry">
-                <ShieldCheck size={14} /> Staff Login
-              </a>
             </div>
           </div>
         </div>

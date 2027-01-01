@@ -94,9 +94,6 @@ export function LanguageProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = language === "mr"
-      ? "बाजीराव पाटील नागरी सहकारी पतसंस्था मर्या., मुंबई"
-      : "Bajirao Patil Nagari Sahakari Pat-Sanstha Maryadit, Mumbai";
     try {
       localStorage.setItem("bp-language", language);
     } catch {}

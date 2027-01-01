@@ -7516,3 +7516,4 @@ html[lang="mr"] .navigation-wrap {
 @media(max-width:760px){.board-card.board-profile-card,.board-profile-content{min-height:390px}}
 @media(max-width:470px){.board-card.board-profile-card,.board-profile-content{min-height:430px}}
 
+.admin-info-header{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:46px;padding:9px clamp(16px,4vw,48px);color:#eef5f1;background:#16343a;font-size:11px;font-weight:650;letter-spacing:.015em}.admin-info-header a{color:#f0cd79;text-decoration:none}.admin-info-header a:hover{text-decoration:underline;text-underline-offset:3px}.admin-info-header strong{color:#a9c6b7}@media(max-width:560px){.admin-info-header{align-items:flex-start;flex-direction:column;gap:5px;padding:10px 15px;font-size:9px}}

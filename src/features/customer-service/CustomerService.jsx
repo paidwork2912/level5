@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ArrowRight,
   CheckCircle2,
@@ -22,6 +22,8 @@ import {
   escalationLevels,
 } from "./data";
 import { branches } from "../branches/data";
+import { useAdminData } from "../admin/adminStore";
+import { publicApi } from "../../services/api/backend";
 import { TranslateTree, translate } from "../../i18n/LanguageContext";
 import "./CustomerService.css";
 
@@ -33,10 +35,15 @@ const faqCategories = [
   "Digital / General",
 ];
 export default function CustomerService({ section = "overview" }) {
+  const location = useLocation();
+  const { loanProducts, depositSchemes } = useAdminData();
+  const requestedTopic = new URLSearchParams(location.search).get("topic") || "";
   const [category, setCategory] = useState("All topics");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(null);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [formKey, setFormKey] = useState(0);
   const visibleFaqs = useMemo(
     () =>
@@ -57,11 +64,22 @@ export default function CustomerService({ section = "overview" }) {
       }),
     [category, search],
   );
-  function submitEnquiry(event) {
+  async function submitEnquiry(event) {
     event.preventDefault();
-    setSubmitted(true);
-    setFormKey((key) => key + 1);
-    event.currentTarget.reset();
+    const form = event.currentTarget;
+    const fields = Object.fromEntries(new FormData(form).entries());
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      await publicApi.submitEnquiry(fields);
+      setSubmitted(true);
+      setFormKey((key) => key + 1);
+      form.reset();
+    } catch (error) {
+      setSubmitError(error.message || "Your enquiry could not be sent. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
   return (
     <TranslateTree>
@@ -192,8 +210,8 @@ export default function CustomerService({ section = "overview" }) {
               </span>
               <h2>How can we help you?</h2>
               <p>
-                Share a general question and we’ll show an on-screen
-                confirmation. This preview does not send or store your message.
+                Share your question and the society team can review it in the
+                admin inbox.
               </p>
               <div className="customer-contact-card">
                 <span>
@@ -227,10 +245,9 @@ export default function CustomerService({ section = "overview" }) {
                 >
                   <CheckCircle2 size={19} />
                   <span>
-                    <strong>Enquiry received for this preview.</strong>
+                    <strong>Enquiry sent to the admin team.</strong>
                     <small>
-                      No message was sent. Please contact the society directly
-                      for assistance.
+                      The team can now review it in the admin inbox.
                     </small>
                   </span>
                 </div>
@@ -240,6 +257,7 @@ export default function CustomerService({ section = "overview" }) {
                 onSubmit={submitEnquiry}
                 className="customer-form"
               >
+                {submitError && <p className="customer-form-error" role="alert">{submitError}</p>}
                 <div className="customer-form-grid">
                   <label>
                     Full name *
@@ -275,14 +293,21 @@ export default function CustomerService({ section = "overview" }) {
                   </label>
                   <label>
                     Branch / Topic *
-                    <select name="topic" required defaultValue="">
+                    <select name="topic" required defaultValue={requestedTopic}>
                       <option value="" disabled>
                         Select a branch or topic
                       </option>
+                      {requestedTopic && !enquiryTopics.includes(requestedTopic) && !loanProducts.some((loan) => loan.name === requestedTopic) && !depositSchemes.some((scheme) => scheme.title === requestedTopic) && <option value={requestedTopic}>{requestedTopic}</option>}
                       <optgroup label="Topics">
                         {enquiryTopics.map((topic) => (
                           <option key={topic}>{topic}</option>
                         ))}
+                      </optgroup>
+                      <optgroup label="Deposit schemes">
+                        {depositSchemes.map((scheme) => <option key={scheme.id} value={scheme.title}>{scheme.title}</option>)}
+                      </optgroup>
+                      <optgroup label="Loan products">
+                        {loanProducts.map((loan) => <option key={loan.id} value={loan.name}>{loan.name}</option>)}
                       </optgroup>
                       <optgroup label="Branches">
                         {branches.map((branch) => (
@@ -310,8 +335,8 @@ export default function CustomerService({ section = "overview" }) {
                     <ShieldCheck size={14} /> Please don’t include account
                     passwords or PINs.
                   </span>
-                  <button className="button button-brand" type="submit">
-                    Submit enquiry <ArrowRight size={15} />
+                  <button className="button button-brand" type="submit" disabled={submitting}>
+                    {submitting ? "Sending…" : "Submit enquiry"} <ArrowRight size={15} />
                   </button>
                 </div>
               </form>

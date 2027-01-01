@@ -22,8 +22,6 @@ import {
   loanProducts,
   eligibility,
   documents,
-  loanRates,
-  loanCharges,
   loanFaqs,
 } from "../../features/loans/data";
 import { branches } from "../../features/branches/data";
@@ -35,7 +33,6 @@ import {
 } from "../../features/customer-service/data";
 import {
   annualReports,
-  disclosures,
   legalContent,
 } from "../../features/financial-legal/data";
 import { TranslateTree } from "../../i18n/LanguageContext";
@@ -96,14 +93,7 @@ function getPage(path) {
   else if (path === "/loans/documents")
     rows = documents.flatMap((group) => [`${group.title}:`, ...group.items]);
   else if (path === "/loans/rates-charges")
-    rows = [
-      ...loanRates.map(
-        (item) => `${item.product}: ${item.rate} · ${item.basis}`,
-      ),
-      ...loanCharges.map(
-        (item) => `${item.charge}: ${item.amount} · ${item.note}`,
-      ),
-    ];
+    rows = loanProducts.map((item) => `${item.name}: ${item.rate} · ${item.tenure}`);
   else if (path === "/loans/faqs")
     rows = loanFaqs.map((item) => `${item.question} ${item.answer}`);
   else if (path === "/branches/directory")
@@ -137,10 +127,6 @@ function getPage(path) {
   else if (path === "/financial-legal/annual-reports")
     rows = annualReports.map(
       (item) => `${item.year} · ${item.title} (${item.size})`,
-    );
-  else if (path === "/financial-legal/disclosures")
-    rows = disclosures.map(
-      (item) => `${item.title} · ${item.period}: ${item.detail}`,
     );
   else {
     const legalKey = path.split("/").at(-1);

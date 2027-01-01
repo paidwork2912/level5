@@ -10,34 +10,54 @@
   Bell,
   CalendarDays,
   ChevronRight,
-  Shield,
-  Star,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { alerts, schemes, services, announcements, table1, table2 } from "./data";
-import { TranslateTree } from "../../i18n/LanguageContext";
+import { TranslateTree, useLanguage } from "../../i18n/LanguageContext";
+import { useAdminData } from "../admin/adminStore";
+import { publicApi } from "../../services/api/backend";
 import { useEffect, useRef, useState } from "react";
 import "./Home.css";
 
 const icons = { Landmark, PiggyBank, HandCoins, Headset };
 export default function Home({ introComplete }) {
+  const { depositSchemes } = useAdminData();
+  const { language } = useLanguage();
+  const featuredSchemes = depositSchemes.filter((scheme) => scheme.published !== false && scheme.featuredOnHome).slice(0, 3);
+  const localized = (scheme, field) => language === "mr" && scheme?.[`${field}Mr`]?.trim()
+    ? scheme[`${field}Mr`]
+    : scheme?.[field] || "";
   const homeRef = useRef(null);
   const [noticeOpen, setNoticeOpen] = useState(false);
+  const [notices, setNotices] = useState([]);
+  const [noticeIndex, setNoticeIndex] = useState(0);
 
   useEffect(() => {
-    if (!introComplete || window.sessionStorage.getItem("home-notice-dismissed") === "true") return;
+    let active = true;
+    publicApi.getNotices().then((items) => {
+      if (active) setNotices(Array.isArray(items) ? items.slice(0, 3) : []);
+    }).catch(() => {
+      if (active) setNotices([]);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!introComplete || notices.length === 0) return;
+    const viewed = Number(window.sessionStorage.getItem("home-notice-count") || 0);
+    if (viewed >= 3 || viewed >= notices.length) return;
+    setNoticeIndex(viewed);
     const timer = window.setTimeout(() => setNoticeOpen(true), 2000);
     return () => window.clearTimeout(timer);
-  }, [introComplete]);
+  }, [introComplete, notices]);
 
   useEffect(() => {
     if (!noticeOpen) return;
     const previousOverflow = document.body.style.overflow;
     const closeOnEscape = (event) => {
       if (event.key === "Escape") {
-        setNoticeOpen(false);
-        window.sessionStorage.setItem("home-notice-dismissed", "true");
+        dismissNotice();
       }
     };
     document.body.style.overflow = "hidden";
@@ -49,8 +69,15 @@ export default function Home({ introComplete }) {
   }, [noticeOpen]);
 
   const dismissNotice = () => {
-    window.sessionStorage.setItem("home-notice-dismissed", "true");
     setNoticeOpen(false);
+    const viewed = Number(window.sessionStorage.getItem("home-notice-count") || 0) + 1;
+    window.sessionStorage.setItem("home-notice-count", String(Math.min(viewed, 3)));
+    if (viewed < 3 && viewed < notices.length) {
+      window.setTimeout(() => {
+        setNoticeIndex(viewed);
+        setNoticeOpen(true);
+      }, 3500);
+    }
   };
 
   useEffect(() => {
@@ -67,12 +94,12 @@ export default function Home({ introComplete }) {
     }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
     root.querySelectorAll("[data-reveal]").forEach((element) => observer.observe(element));
     return () => observer.disconnect();
-  }, []);
+  }, [featuredSchemes.length]);
 
   return (
     <TranslateTree>
       <main ref={homeRef} className="home-page">
-        {noticeOpen && createPortal(
+        {noticeOpen && notices[noticeIndex] && createPortal(
           <div
             className="home-notice-backdrop"
             onMouseDown={(event) => {
@@ -83,7 +110,7 @@ export default function Home({ introComplete }) {
               className="home-notice-panel"
               role="dialog"
               aria-modal="true"
-              aria-label="Society notice"
+              aria-label={language === "mr" ? "संस्थेची सूचना" : "Society notice"}
             >
               <button
                 className="home-notice-close"
@@ -93,10 +120,7 @@ export default function Home({ introComplete }) {
               >
                 <span aria-hidden="true">×</span>
               </button>
-              <img
-                src="/NOTICE%20PANEL%20PHOTO%20.png"
-                alt="Bajirao Patil Nagari Sahakari Patsanstha Mumbai notice"
-              />
+              <img src={notices[noticeIndex].imageUrl} alt={language === "mr" ? "संस्थेची सूचना" : "Bajirao Patil Nagari Sahakari Patsanstha Mumbai notice"} />
             </section>
           </div>,
           document.body,
@@ -158,11 +182,11 @@ export default function Home({ introComplete }) {
               <div className="hero-feature-main">
                 <span className="hero-feature-icon"><PiggyBank size={28}/></span>
                 <small>PLANS FOR YOUR NEXT CHAPTER</small>
-                <h3>{schemes[0].title}</h3>
-                <p>{schemes[0].detail}</p>
+                <h3>{featuredSchemes[0] ? localized(featuredSchemes[0], "title") : schemes[0].title}</h3>
+                <p>{featuredSchemes[0] ? localized(featuredSchemes[0], "summary") : schemes[0].detail}</p>
                 <Link to="/deposits/term-deposits" className="hero-feature-link">Explore deposit options <ArrowRight size={15}/></Link>
               </div>
-              <div className="hero-feature-secondary"><span><Landmark size={17}/></span><div><small>ALSO AVAILABLE</small><strong>{schemes[1].title}</strong></div><ArrowUpRight size={16}/></div>
+              {featuredSchemes[1] && <div className="hero-feature-secondary"><span><Landmark size={17}/></span><div><small>ALSO AVAILABLE</small><strong>{localized(featuredSchemes[1], "title")}</strong></div><ArrowUpRight size={16}/></div>}
               <p className="hero-feature-note">Ask a branch to confirm current schemes and terms.</p>
             </div>
           </div>
@@ -173,7 +197,7 @@ export default function Home({ introComplete }) {
           <div><strong>Mumbai</strong><span>Community roots</span></div><i />
           <div><strong>Member first</strong><span>Cooperative purpose</span></div>
         </section>
-        <section className="festive-schemes-section" data-reveal>
+        {featuredSchemes.length > 0 && <section className="festive-schemes-section" data-reveal>
           <div className="festive-schemes-inner">
             <header className="festive-schemes-heading">
               <span className="festive-kicker">Special &amp; festive deposit schemes</span>
@@ -182,53 +206,22 @@ export default function Home({ introComplete }) {
               <Link className="festive-calculator-link" to="/deposits/calculator">Estimate your returns <ArrowUpRight size={15}/></Link>
             </header>
             <div className="festive-scheme-grid">
-              <article className="festive-scheme-card festive-scheme-diwali">
-                <header className="festive-scheme-card-head">
-                  <span className="festive-card-tag">Festive</span>
-                  <h3>Dhanvarsha Thev Yojana </h3>
-                  <p>Newly Launched New Year Offer </p>
-                </header>
-                <div className="festive-scheme-card-body">
-                  <div className="festive-tenure"><small>Tenure</small><strong>For 444 Days</strong></div>
-                  <div className="festive-rate"><small>Interest Rate (p.a.)</small><strong>9%</strong></div>
-                  <div className="festive-validity"><CalendarDays size={13}/> Offer dates and current terms available at your branch</div>
-                  <Link className="festive-cta festive-cta-red" to="/deposits/schemes/dip-lakshmi">View scheme details <ArrowRight size={15}/></Link>
-                </div>
-              </article>
-
-              <article className="festive-scheme-card festive-scheme-jawan">
-                <div className="festive-popular"><Star size={12} fill="currentColor"/> Most popular scheme <Star size={12} fill="currentColor"/></div>
-                <header className="festive-scheme-card-head">
-                  <h3>Jay Jawan Silver Jubilee Scheme</h3>
-                  <p>On the occasion of Silver Jubilee journey</p>
-                </header>
-                <div className="festive-scheme-card-body">
-                  <div className="festive-tenure"><small>Tenure</small><strong>For 555 Days</strong></div>
-                  <div className="festive-rate festive-rate-gold"><small>Interest Rate (p.a.)</small><strong>9.50%</strong></div>
-                  <div className="festive-validity"><Shield size={13}/> Indicative rate • Confirm current terms at a branch</div>
-                  <Link className="festive-cta festive-cta-gold" to="/deposits/schemes/jay-jawan">View scheme details <ArrowRight size={15}/></Link>
-                </div>
-              </article>
-
-              <article className="festive-scheme-card festive-scheme-monthly">
-                <header className="festive-scheme-card-head">
-                  <h3>Special Monthly Deposit Scheme</h3>
-                  <p>Special privilege for seniors, widows &amp; differently abled</p>
-                </header>
-                <div className="festive-scheme-card-body">
-                  <div className="festive-tenure"><small>Tenure</small><strong>36 Months (3 Years)</strong></div>
-                  <div className="festive-rate-pair">
-                    <div><small>General Rate</small><strong>9.00%</strong></div>
-                    <div><small>Seniors / Widows</small><strong>9.50%</strong></div>
+              {featuredSchemes.map((scheme, index) => {
+                const themes = ["diwali", "jawan", "monthly"];
+                return <article className={`festive-scheme-card festive-scheme-${themes[index % themes.length]}`} key={scheme.id}>
+                  <header className="festive-scheme-card-head"><span className="festive-card-tag">{localized(scheme, "badge")}</span><h3>{localized(scheme, "title")}</h3><p>{localized(scheme, "summary")}</p></header>
+                  <div className="festive-scheme-card-body">
+                    <div className="festive-tenure"><small>Tenure</small><strong>{localized(scheme, "tenure")}</strong></div>
+                    <div className="festive-rate"><small>Interest Rate (p.a.)</small><strong>{localized(scheme, "rate")}</strong></div>
+                    <div className="festive-validity"><CalendarDays size={13}/>{localized(scheme, "contribution")}</div>
+                    <Link className={`festive-cta festive-cta-${index % 3 === 0 ? "red" : index % 3 === 1 ? "gold" : "navy"}`} to={`/deposits/schemes/${scheme.id}`}>View scheme details <ArrowRight size={15}/></Link>
                   </div>
-                  <div className="festive-validity"><CalendarDays size={13}/> Ask your branch to confirm eligibility and rates</div>
-                  <Link className="festive-cta festive-cta-navy" to="/deposits/schemes/monthly-special">View scheme details <ArrowRight size={15}/></Link>
-                </div>
-              </article>
+                </article>;
+              })}
             </div>
             <p className="festive-scheme-disclaimer">Illustrative scheme information for this website preview. Rates, dates, eligibility and terms are subject to confirmation by the society.</p>
           </div>
-        </section>
+        </section>}
         <section className="rates-section" data-reveal>
           <div className="rates-layout">
             

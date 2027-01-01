@@ -6,6 +6,7 @@ import BrandIntro from "./components/BrandIntro";
 import AppErrorBoundary from "./components/AppErrorBoundary";
 import { navigation } from "./data/navigation";
 import { LanguageProvider, useLanguage } from "./i18n/LanguageContext";
+import SEO from "./seo/SEO";
 
 const Home = lazy(() => import("./features/home/Home"));
 const OurStory = lazy(() => import("./features/about/OurStory"));
@@ -16,12 +17,15 @@ const AboutMilestones = lazy(() => import("./features/about/AboutMilestones"));
 const Branches = lazy(() => import("./features/branches/Branches"));
 const BranchDetails = lazy(() => import("./features/branches/BranchDetails"));
 const News = lazy(() => import("./features/updates/News"));
+const Events = lazy(() => import("./features/events/Events"));
 const CustomerService = lazy(() => import("./features/customer-service/CustomerService"));
 const FinancialLegalSubpage = lazy(() => import("./features/financial-legal/FinancialLegalSubpage"));
 const DepositSubpage = lazy(() => import("./features/deposits/DepositSubpage"));
 const DepositSchemePage = lazy(() => import("./features/deposits/DepositSchemePage"));
 const DepositCalculator = lazy(() => import("./features/deposits/DepositCalculator"));
 const LoanSubpage = lazy(() => import("./features/loans/LoanSubpage"));
+const AdminPanel = lazy(() => import("./features/admin/AdminPanel"));
+  const AdminLogin = lazy(() => import("./features/admin/AdminLogin"));
 const Placeholder = lazy(() => import("./pages/shared/Placeholder"));
 const TopicPage = lazy(() => import("./pages/shared/TopicPage"));
 function ScrollToTop() {
@@ -97,11 +101,14 @@ function AppRoutes({ introComplete }) {
           <Route path="/branches/head-office" element={<Navigate to="/branches/vikhroli" replace />} />
           <Route path="/branches/:slug" element={page(<BranchDetails />)} />
           <Route path="/news-downloads-careers/updates" element={page(<News section="updates" />)} />
+          <Route path="/events" element={page(<Events />)} />
           <Route path="/news-downloads-careers/downloads" element={<Navigate to="/news-downloads-careers/updates" replace />} />
           <Route path="/news-downloads-careers/careers" element={<Navigate to="/news-downloads-careers/updates" replace />} />
           <Route path="/customer-service/faqs" element={page(<CustomerService section="faqs" />)} />
           <Route path="/customer-service/enquiry" element={page(<CustomerService section="enquiry" />)} />
           <Route path="/customer-service/grievance" element={page(<CustomerService section="grievance" />)} />
+            <Route path="/admin/login" element={page(<AdminLogin />)} />
+            <Route path="/admin" element={page(<AdminPanel />)} />
           {navigation
             .slice(1)
             .flatMap((section) => section.children || [])
@@ -122,6 +129,27 @@ function AppRoutes({ introComplete }) {
   );
 }
 
+function AdminInfoHeader() {
+  return <header className="admin-info-header">
+    <span>Reg No: MUM/WN/RSR/CR/8998/2003-2004</span>
+    <span><strong>Admin Office:</strong> <a href="tel:9271204673">9271204673</a> / <a href="tel:9271204675">9271204675</a></span>
+  </header>;
+}
+
+function AppShell({ introComplete, onIntroComplete }) {
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+  return <>
+    <ScrollToTop />
+    <SEO />
+    {!isAdminRoute && <BrandIntro onComplete={onIntroComplete} />}
+    {isAdminRoute && <AdminInfoHeader />}
+    {!isAdminRoute && <Header />}
+    <AppRoutes introComplete={introComplete} />
+    {!isAdminRoute && <Footer />}
+  </>;
+}
+
 export default function App() {
   const [introComplete, setIntroComplete] = useState(false);
   const handleIntroComplete = useCallback(() => setIntroComplete(true), []);
@@ -130,11 +158,7 @@ export default function App() {
     <AppErrorBoundary>
       <LanguageProvider>
         <BrowserRouter>
-          <ScrollToTop />
-          <BrandIntro onComplete={handleIntroComplete} />
-          <Header />
-          <AppRoutes introComplete={introComplete} />
-          <Footer />
+          <AppShell introComplete={introComplete} onIntroComplete={handleIntroComplete} />
         </BrowserRouter>
       </LanguageProvider>
     </AppErrorBoundary>
