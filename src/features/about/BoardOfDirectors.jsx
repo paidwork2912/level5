@@ -52,7 +52,7 @@ export default function BoardOfDirectors() {
               </div>
               <figure className="board-hero-photo">
                 <img
-                  src="/public/photo.png"
+                  src="/photo.webp"
                   alt="Board roster with the directors' names and photographs"
                 />
                 <span className="board-photo-shade" />
@@ -111,7 +111,7 @@ export default function BoardOfDirectors() {
               >
                 <img
                   className="board-avatar board-member-photo"
-                  src={`/directors/${person.photo}.png`}
+                  src={`/directors/${person.photo}.webp`}
                   alt={language === "mr" ? person.nameMr : person.name}
                   loading="lazy"
                 />

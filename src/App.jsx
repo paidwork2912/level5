@@ -40,7 +40,7 @@ function ScrollToTop() {
 
 function RouteLoading() {
   const { language } = useLanguage();
-  return <main className="route-loading" aria-live="polite"><span className="route-loading-mark"><img src="/logo.png" alt="" /></span><strong>{language === "mr" ? "पृष्ठ लोड होत आहे…" : "Preparing your page"}</strong><i aria-hidden="true" /></main>;
+  return <main className="route-loading" aria-live="polite"><span className="route-loading-mark"><img src="/logo.webp" alt="" /></span><strong>{language === "mr" ? "पृष्ठ लोड होत आहे…" : "Preparing your page"}</strong><i aria-hidden="true" /></main>;
 }
 
 const page = (element) => (

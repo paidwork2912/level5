@@ -51,7 +51,7 @@ export default function VisionMission() {
             <div className="purpose-emblem-stage" aria-label="Society vision, mission and values compass">
               <span className="purpose-orbit orbit-a" /><span className="purpose-orbit orbit-b" />
               <span className="purpose-orbit-label label-top">VISION</span><span className="purpose-orbit-label label-right">MISSION</span><span className="purpose-orbit-label label-bottom">VALUES</span>
-              <div className="purpose-logo"><img src="/logo.png" alt="Bajirao Patil Society emblem" /></div>
+              <div className="purpose-logo"><img src="/logo.webp" alt="Bajirao Patil Society emblem" decoding="async" /></div>
               <span className="purpose-spark spark-a"><Sparkles size={17} /></span><span className="purpose-spark spark-b"><i /></span>
             </div>
           </div>

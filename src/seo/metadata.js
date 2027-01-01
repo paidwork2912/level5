@@ -61,7 +61,7 @@ export function getStructuredData(pathname, origin = window.location.origin) {
     name: siteName,
     alternateName: "Bajirao Patil Patsanstha",
     url: origin,
-    logo: absoluteUrl("/logo.png", origin),
+    logo: absoluteUrl("/logo.webp", origin),
     telephone: "+91-9271204673",
     address: { "@type": "PostalAddress", addressLocality: "Mumbai", addressRegion: "Maharashtra", addressCountry: "IN" },
     areaServed: ["Mumbai", "Navi Mumbai", "Thane", "Sangli", "Kolhapur"],

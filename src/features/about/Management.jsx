@@ -41,7 +41,7 @@ export default function Management() {
             </div>
             <figure className="management-hero-roster">
               <img
-                src="/public/photo.png"
+                src="/photo.webp"
                 alt="Management team roster with names, roles and photographs"
               />
             </figure>
@@ -68,7 +68,7 @@ export default function Management() {
               <article className="board-card board-profile-card management-profile-card" key={person.photo}>
                 <img
                   className="board-avatar board-member-photo"
-                  src={`/management/${person.photo}.png`}
+                  src={`/management/${person.photo}.webp`}
                   alt={language === "mr" ? person.nameMr : person.name}
                   loading="lazy"
                 />

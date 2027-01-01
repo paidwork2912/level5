@@ -17,7 +17,7 @@ export default function Footer() {
         <div className="footer-main">
           <div className="footer-about">
             <div className="footer-brand">
-              <img src="/logo.png" alt="" />
+              <img src="/logo.webp" alt="" loading="lazy" decoding="async" />
               <strong>
                 Bajirao Patil Nagari Sahakari
                 <br />

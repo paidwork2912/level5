@@ -42,7 +42,7 @@ export default function OurStory() {
               <p>Since 2003, Bajirao Patil Nagari Sahakari Pat-Sanstha Maryadit has connected members in Mumbai with everyday accounts, ways to save, lending options and local financial guidance.</p>
               <div className="our-story-meta"><span><CalendarDays size={15} /> 25 July 2003</span><span><MapPin size={15} /> Mumbai, Maharashtra</span></div>
             </div>
-            <figure className="our-story-portrait" data-story-reveal><img src="/photo.png" alt="Portrait of the society’s founder" /><span className="our-story-portrait-index">BP · 01</span><figcaption><span>ROOTED IN COOPERATION</span><strong>Serving the community since 2003</strong></figcaption><span className="our-story-emblem"><img src="/logo.png" alt="Bajirao Patil Society emblem" /></span></figure>
+            <figure className="our-story-portrait" data-story-reveal><img src="/photo.webp" alt="Portrait of the society’s founder" decoding="async" /><span className="our-story-portrait-index">BP · 01</span><figcaption><span>ROOTED IN COOPERATION</span><strong>Serving the community since 2003</strong></figcaption><span className="our-story-emblem"><img src="/logo.webp" alt="Bajirao Patil Society emblem" decoding="async" /></span></figure>
           </div>
         </div>
       </section>

@@ -29,7 +29,7 @@ export default function BrandIntro({ onComplete }) {
       <div className="brand-intro-content">
         <div className="brand-intro-mark">
           <span className="brand-intro-ring" />
-          <img src="/logo.png" alt="" />
+          <img src="/logo.webp" alt="" decoding="async" />
         </div>
         <p className="brand-intro-title" lang={language}>
           {language === "mr" ? "तुमचा विश्वास, आमचे कर्तव्य" : "Your trust, our duty"}

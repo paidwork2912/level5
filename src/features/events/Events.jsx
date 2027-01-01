@@ -22,7 +22,7 @@ function EventDetails({ event, onBack }) {
       <div className="event-detail-gallery" aria-label={`${event.title} photo gallery`}>
         {event.photos.map((photo, index) => (
           <figure key={photo.src || photo}>
-            <img src={photo.src || photo} alt={photo.alt || `${event.title}, photo ${index + 1}`} />
+            <img src={photo.src || photo} alt={photo.alt || `${event.title}, photo ${index + 1}`} loading="lazy" decoding="async" />
           </figure>
         ))}
       </div>

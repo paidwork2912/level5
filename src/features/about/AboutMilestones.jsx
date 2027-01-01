@@ -28,7 +28,7 @@ const milestones = [
     value: "State-level recognition",
     label: "Recognised as an ideal urban cooperative credit society",
     detail: "The society received the State-Level Ideal Urban Cooperative Credit Society award for 2023–24. The award was presented by Member of Parliament Rahul Shewale to chairperson Ranjana Bajirao Patil and other representatives.",
-    image: "/award-2023-2024.png",
+    image: "/image.webp",
     icon: Award,
     type: "award",
   },

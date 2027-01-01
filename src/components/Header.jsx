@@ -59,7 +59,7 @@ export default function Header() {
               to="/"
               aria-label="Bajirao Patil Society home"
             >
-              <img src="/logo.png" alt="Bajirao Patil Society emblem" />
+              <img src="/logo.webp" alt="Bajirao Patil Society emblem" decoding="async" />
               <span>स्थापना : २५ जुलै २००३</span>
             </Link>
             <Link to="/" className="masthead-title">
@@ -70,7 +70,7 @@ export default function Header() {
               </p>
             </Link>
             <div className="founder">
-              <img src="/photo.png" alt="Society founder" />
+              <img src="/photo.webp" alt="Society founder" decoding="async" />
             </div>
             <span className="masthead-corner" />
           </div>

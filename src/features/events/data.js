@@ -1,4 +1,4 @@
-import kasegaonCollage from "./kasegoan-oc-1.png";
+import kasegaonCollage from "./kasegoan-oc-1.webp";
 
 export const events = [
   {

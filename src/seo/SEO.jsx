@@ -27,7 +27,7 @@ export default function SEO() {
     setMeta("og:title", page.title, "property");
     setMeta("og:description", page.description, "property");
     setMeta("og:url", canonical, "property");
-    setMeta("og:image", absoluteUrl("/logo.png"), "property");
+    setMeta("og:image", absoluteUrl("/logo.webp"), "property");
     setMeta("twitter:card", "summary_large_image");
     setMeta("twitter:title", page.title);
     setMeta("twitter:description", page.description);
